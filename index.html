@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Quiz de 2083</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 20px;
+  background: linear-gradient(135deg, #d7e1ec, #f5f7fa);
+  color: #222;
+  max-width: 700px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+  font-size: 2.2em;
+  margin-bottom: 25px;
+  color: #1a1a1a;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+#question {
+  margin: 20px 0;
+  font-size: 1.3em;
+  padding: 15px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+button {
+  display: block;
+  margin: 10px 0;
+  padding: 12px;
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 1em;
+  cursor: pointer;
+  transition: 0.2s;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+}
+
+button:hover {
+  background: #e8f0fe;
+  transform: translateY(-2px);
+}
+
+button:disabled {
+  background: #dddddd;
+  cursor: default;
+  transform: none;
+}
+
+#feedback {
+  margin-top: 15px;
+  font-weight: bold;
+  font-size: 1.1em;
+  padding: 10px;
+}
+
+#next-btn {
+  margin-top: 15px;
+  background: #4a90e2;
+  color: white;
+  font-weight: bold;
+}
+
+#next-btn:hover {
+  background: #3b74b4;
+}
+
+#score {
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 1.1em;
+  text-align: center;
+}
+
+</style>
+</head>
+<body>
+<h1>Quiz de 2083</h1>
+<div id="question"></div>
+<div id="answers"></div>
+<div id="feedback"></div>
+<button id="next-btn">Siguiente pregunta</button>
+<div id="score"></div>
+
+<script>
+// ===== Lista de 100 preguntas (resumen de tus preguntas) =====
+const questions = [
+  {question:"¿Cuántos años tenía David al inicio de la historia?",answers:["16","12","18","14"],correct:"16"},
+  {question:"¿Quién le regaló a David a Nueve?",answers:["Pa y Ma","Solo Pa","Solo Ma","Su abuelo"],correct:"Pa y Ma"},
+  {question:"¿Qué hacía David la mayor parte del día?",answers:["Teleclase y videojuegos","Dormía","Jugaba fútbol","Leía libros"],correct:"Teleclase y videojuegos"},
+  {question:"¿Qué comida estaba tomando David cuando empezaron las noticias sobre las cuevas?",answers:["Hamburguesa de carne vegetal","Pizza","Sopa","Ensalada"],correct:"Hamburguesa de carne vegetal"},
+  {question:"¿Qué paisaje mostró el telesensor antes de la noticia del hallazgo?",answers:["Montañoso “casi lunar”","Bosques","Playa","Ciudad futurista"],correct:"Montañoso “casi lunar”"},
+  {question:"¿Qué decía exactamente el despertador cuando despertaba a David?",answers:["¡Buenos días, David! Son las ocho de la mañana, tu hora de levantarte.","Hora de levantarse","Buenos días","Levántate ya"],correct:"¡Buenos días, David! Son las ocho de la mañana, tu hora de levantarte."},
+  {question:"¿Dónde comía Pa al mediodía?",answers:["En la agencia","En casa","En un restaurante","Con David"],correct:"En la agencia"},
+  {question:"¿Qué hacían Pa y David por la noche para recordar a Ma?",answers:["Cenaban frente al telesensor","Veían fotos","Contaban historias","Escribían cartas"],correct:"Cenaban frente al telesensor"},
+  {question:"¿Qué apareció en el telesensor que dio inicio a la historia?",answers:["Unas cuevas donde habían encontrado libros de papel","Un robot","Un mapa","Un holograma"],correct:"Unas cuevas donde habían encontrado libros de papel"},
+  {question:"¿Qué tipo de objeto encontró el robot explorador en la cueva?",answers:["Libros de papel","Un tesoro","Un mapa","Un objeto tecnológico"],correct:"Libros de papel"},
+  {question:"¿Qué indicaba el locutor sobre el estado de los libros?",answers:["Que estaban completamente deshechos","Que estaban perfectos","Que eran nuevos","Que estaban robados"],correct:"Que estaban completamente deshechos"},
+  {question:"¿En qué año aproximadamente dejaron de imprimirse libros de papel?",answers:["Hacia 2050","Hacia 2020","Hacia 2100","Hacia 2000"],correct:"Hacia 2050"},
+  {question:"¿Qué tres libros leyó Pa cuando tenía la edad de David?",answers:["El Lazarillo, Arthur Gordon Pym y La metamorfosis","Quijote, Hamlet, Macbeth","Harry Potter, El Señor de los Anillos, Narnia","La Odisea, La Ilíada, Beowulf"],correct:"El Lazarillo, Arthur Gordon Pym y La metamorfosis"},
+  {question:"¿Qué libro había en la urna del salón?",answers:["La isla de los libros perdidos de Félix Valdés","El Quijote","Harry Potter","La Odisea"],correct:"La isla de los libros perdidos de Félix Valdés"},
+  {question:"¿Quién era Félix Valdés?",answers:["El bisabuelo de David","Un amigo de David","Un personaje ficticio","El padre de David"],correct:"El bisabuelo de David"},
+  {question:"¿Qué sucedió cuando David intentó sacar el libro de la urna?",answers:["El libro se desintegró","Nada pasó","Se cayó al suelo","Lo prestaron"],correct:"El libro se desintegró"},
+  {question:"¿Qué dispositivo utilizaban en la casa para “mantener presente” a Ma?",answers:["El telesensor","Un holograma","Una foto","Un robot"],correct:"El telesensor"},
+  {question:"¿Cómo murió Goliat en el viaje de David?",answers:["No murió; David no le cortó la cabeza","Murió","Se escapó","Fue derrotado por un amigo"],correct:"No murió; David no le cortó la cabeza"},
+  {question:"¿Cuánto duró el viaje a David y Goliat según Pa?",answers:["Dieciséis minutos","Una hora","Un día","Cinco minutos"],correct:"Dieciséis minutos"},
+  {question:"¿Qué sensación física mantenía David al volver del viaje bíblico?",answers:["La presión de la mano de Goliat","Dolor de cabeza","Cansancio","Nada"],correct:"La presión de la mano de Goliat"},
+  {question:"¿Qué hacía Pa para trabajar en Bibliotravel?",answers:["Supervisaba los viajes de los clientes","Escribía libros","Viajaba a los libros","Organizaba eventos"],correct:"Supervisaba los viajes de los clientes"},
+  {question:"¿Cuántos modos de viaje ofrecía Bibliotravel?",answers:["Dos: implante y amplificador de inteligencia","Uno","Tres","Cinco"],correct:"Dos: implante y amplificador de inteligencia"},
+  {question:"¿Qué decía el lema de la agencia Bibliotravel?",answers:["¡Viaje seguro en Bibliotravel!","Explora sin miedo","Viaja y aprende","Sumérgete en los libros"],correct:"¡Viaje seguro en Bibliotravel!"},
+  {question:"¿Qué idioma hablaban en el episodio de David y Goliat?",answers:["Español claro y preciso","Latín","Inglés","Hebreo"],correct:"Español claro y preciso"},
+  {question:"¿Qué hacía David mientras esperaba en el despacho de Pa entre viajes?",answers:["Dormía un par de horas","Leía libros","Jugaba videojuegos","Hablaba con Pa"],correct:"Dormía un par de horas"},
+  {question:"¿Qué resumen leyó David sobre La Ilíada antes de viajar?",answers:["La guerra llevaba nueve años y que Paris raptó a Helena","Que era un poema de amor","Que no sucedió nada","Que era sobre héroes griegos"],correct:"La guerra llevaba nueve años y que Paris raptó a Helena"},
+  {question:"¿Cuál fue la reacción de Pa cuando David pidió viajar a La Ilíada?",answers:["Dijo que era un poema lleno de muertes y combates","Se sorprendió","Lo animó","No dijo nada"],correct:"Dijo que era un poema lleno de muertes y combates"},
+  {question:"¿Con qué gesto comenzó Pa a mostrarle los libros disponibles?",answers:["Agitó los dedos y aparecieron títulos en pantalla","Señaló la pantalla","Abrió un libro","Dijo los nombres"],correct:"Agitó los dedos y aparecieron títulos en pantalla"},
+  {question:"¿Quién estaba al cargo del mostrador en la Docuteca?",answers:["Un joven calvo de rasgos orientales","Una mujer mayor","Un robot","Un niño"],correct:"Un joven calvo de rasgos orientales"},
+  {question:"¿Qué debía llevar David en un lugar visible dentro de la Docuteca?",answers:["Un pase plastificado con pinza metálica","Un carnet","Una llave","Nada"],correct:"Un pase plastificado con pinza metálica"},
+  {question:"¿Qué había en la sala de lectura principal en lugar de libros?",answers:["Mesas con ordenadores individuales","Estanterías vacías","Hologramas","Sillas"],correct:"Mesas con ordenadores individuales"},
+  {question:"¿Cuántos ordenadores había aproximadamente en la sala de lectura?",answers:["Unos doscientos","Cincuenta","Cien","Veinte"],correct:"Unos doscientos"},
+  {question:"¿Cuántos usuarios reales había en la sala cuando llegó David?",answers:["Solo tres parecían ocupados","Todos","Diez","Cincuenta"],correct:"Solo tres parecían ocupados"},
+  {question:"¿Qué hacía el anciano de barba blanca mientras leía?",answers:["Movía los labios y se balanceaba hacia adelante y atrás","Dormía","Escribía","Hablaba con alguien"],correct:"Movía los labios y se balanceaba hacia adelante y atrás"},
+  {question:"¿Qué nombre figuraba en su ficha?",answers:["Capitán Ahab","David","Pa","Goliat"],correct:"Capitán Ahab"},
+  {question:"¿Qué respuesta recibió David cuando pidió escanear el libro de su bisabuelo?",answers:["Que necesitaba un permiso especial","Que sí podía","Que no existía","Que estaba roto"],correct:"Que necesitaba un permiso especial"},
+  {question:"¿En qué año otro Valdés había pedido ese mismo libro?",answers:["En 2057","En 2000","En 2100","En 2030"],correct:"En 2057"},
+  {question:"¿Quién había sido ese otro Valdés?",answers:["El padre de David","Un amigo","El abuelo","Un desconocido"],correct:"El padre de David"},
+  {question:"¿Qué objetos se devolvían al salir de la Docuteca?",answers:["Las llaves y las monedas","Los libros","Nada","Los dispositivos"],correct:"Las llaves y las monedas"},
+  {question:"¿Qué pensó David al salir de la biblioteca tras no encontrar el libro?",answers:["Que sentía como si lo hubiera perdido del todo","Que estaba feliz","Que estaba aburrido","Que todo era normal"],correct:"Que sentía como si lo hubiera perdido del todo"},
+  {question:"¿Qué libro encontró en Cosmonet cuando buscaba textos clásicos?",answers:["El Quijote","La Metamorfosis","El Lazarillo","La Ilíada"],correct:"El Quijote"},
+  {question:"¿Qué frase del Quijote cautivó a David desde el principio?",answers:["En un lugar de la Mancha, de cuyo nombre no quiero acordarme...","Hola mundo","Érase una vez","Aventuras sin fin"],correct:"En un lugar de la Mancha, de cuyo nombre no quiero acordarme..."},
+  {question:"¿Qué le preparó David a su padre una mañana?",answers:["Melocotones termoestabilizados, huevos revueltos con salchichas y zumo de naranja","Pan y leche","Pizza","Sopa"],correct:"Melocotones termoestabilizados, huevos revueltos con salchichas y zumo de naranja"},
+  {question:"¿Qué prenda ajustaban antes de salir a la calle por el calor?",answers:["La ropa termorregulable","El abrigo","El sombrero","Los zapatos"],correct:"La ropa termorregulable"},
+  {question:"¿Dónde apareció David al abrir los ojos durante su viaje al Quijote?",answers:["En la cocina de la casa de don Quijote","En el jardín","En la plaza","En la biblioteca"],correct:"En la cocina de la casa de don Quijote"},
+  {question:"¿Cómo llamaron a David nada más llegar al mundo del Quijote?",answers:["Pasmarote","Valiente","Amigo","David"],correct:"Pasmarote"},
+  {question:"¿Qué personaje del Quijote le pidió las llaves a David?",answers:["El ama","El barbero","El cura","Don Quijote"],correct:"El ama"},
+  {question:"¿Dónde estaban colgadas las llaves que David debía entregar?",answers:["En un gancho detrás de una puerta","En la mesa","En el suelo","En la ventana"],correct:"En un gancho detrás de una puerta"},
+  {question:"¿Cuántos libros había en el aposento de don Quijote?",answers:["Más de cien grandes y otros pequeños de poesía","Diez","Cincuenta","Unos veinte"],correct:"Más de cien grandes y otros pequeños de poesía"},
+  {question:"¿Qué libro fue el primero que enseñó el barbero al cura?",answers:["Amadís de Gaula","El Quijote","La Metamorfosis","El Lazarillo"],correct:"Amadís de Gaula"},
+  {question:"¿Por qué sería el primero en arder Amadís de Gaula según el cura?",answers:["Porque fue el primer libro de caballerías impreso en el país","Porque era malo","Porque estaba roto","Porque era aburrido"],correct:"Porque fue el primer libro de caballerías impreso en el país"},
+  {question:"¿Cómo se llamaba la niñera de David en David Copperfield?",answers:["Peggotty","Marjorie","Zenaida","Ma"],correct:"Peggotty"},
+  {question:"¿Qué libro leía Peggotty con David la noche que llegó Murdstone?",answers:["Un libro de viajes por África","El Quijote","Harry Potter","El Lazarillo"],correct:"Un libro de viajes por África"},
+  {question:"¿A quién presentó la madre de David Copperfield al entrar en casa?",answers:["Al señor Murdstone","Al padre de David","A Peggotty","A un amigo"],correct:"Al señor Murdstone"},
+  {question:"¿Qué veía David desde la ventana del comedor en David Copperfield?",answers:["El cementerio y la tumba de su padre","La calle","La plaza","Un jardín"],correct:"El cementerio y la tumba de su padre"},
+  {question:"¿Cuántos años tenía David al encarnar a David Copperfield?",answers:["Nueve","Doce","Siete","Once"],correct:"Nueve"},
+  {question:"¿Qué nombre tenía la casa donde vivían él y su madre en esa historia?",answers:["La Torre de las Cornejas","La Casa Roja","El Palacio","La Villa Azul"],correct:"La Torre de las Cornejas"},
+  {question:"¿Qué objeto usaba el señor Murdstone cuando llegó a casa?",answers:["Tenía grandes patillas","Un sombrero","Un bastón","Nada"],correct:"Tenía grandes patillas"},
+  {question:"¿Qué otro personaje intimidaba a David durante esa visita?",answers:["La campana de la puerta sonando inesperadamente","El perro","El abuelo","La niñera"],correct:"La campana de la puerta sonando inesperadamente"},
+  {question:"¿Qué libro quería leer David en Cosmonet y no encontró?",answers:["Rimas y Leyendas y La metamorfosis","El Quijote","Amadís de Gaula","La Ilíada"],correct:"Rimas y Leyendas y La metamorfosis"},
+  {question:"¿Qué tipo de viajeros menciona Pa que van siempre al mismo libro?",answers:["Un cliente que repetía siempre la misma novela","Clientes nuevos","Viajeros curiosos","Estudiantes"],correct:"Un cliente que repetía siempre la misma novela"},
+  {question:"¿Qué libro preferían los viajeros rusos en Bibliotravel?",answers:["Guerra y paz","El Quijote","Harry Potter","La Metamorfosis"],correct:"Guerra y paz"},
+  {question:"¿Qué personaje histórico podían conocer allí?",answers:["Napoleón","Alejandro Magno","Julio César","Carlomagno"],correct:"Napoleón"},
+  {question:"¿Qué viajero volvió del libro La máquina del tiempo con un objeto?",answers:["Regresó con unas flores blancas","Trajo un libro","Nada","Trajo un mapa"],correct:"Regresó con unas flores blancas"},
+  {question:"¿Qué no pudieron identificar los botánicos?",answers:["Las flores blancas traídas del viaje","Los árboles","Los animales","Los minerales"],correct:"Las flores blancas traídas del viaje"},
+  {question:"¿Qué libro quería visitar David pero sabía que era imposible?",answers:["La isla de los libros perdidos","El Quijote","Harry Potter","La Ilíada"],correct:"La isla de los libros perdidos"},
+  {question:"¿Cuántos libros había disponibles en el catálogo de Bibliotravel?",answers:["Aproximadamente cincuenta","Diez","Cien","Veinte"],correct:"Aproximadamente cincuenta"},
+  {question:"¿Qué episodio de la Biblia seleccionó David para viajar?",answers:["David y Goliat","La creación","Moisés","Adán y Eva"],correct:"David y Goliat"},
+  {question:"¿Qué personajes estaban excluidos para interpretar?",answers:["Dios estaba excluido","David","Goliat","Saúl"],correct:"Dios estaba excluido"},
+  {question:"¿Qué sentía el amplificador de inteligencia según David?",answers:["Que “ronroneaba, inquieto”","Que vibraba","Nada","Que dormía"],correct:"Que “ronroneaba, inquieto”"},
+
+];
+
+// ===== Mezclar respuestas =====
+function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+}
+
+// ===== Variables de control =====
+let currentQuestion=0;
+let score=0;
+
+const questionEl=document.getElementById("question");
+const answersEl=document.getElementById("answers");
+const feedbackEl=document.getElementById("feedback");
+const nextBtn=document.getElementById("next-btn");
+const scoreEl=document.getElementById("score");
+
+function loadQuestion(){
+  feedbackEl.textContent="";
+  nextBtn.style.display="none";
+  const q=questions[currentQuestion];
+  questionEl.textContent=`${currentQuestion+1}. ${q.question}`;
+  const shuffledAnswers=[...q.answers];
+  shuffle(shuffledAnswers);
+  answersEl.innerHTML="";
+  shuffledAnswers.forEach(answer=>{
+    const btn=document.createElement("button");
+    btn.textContent=answer;
+    btn.onclick=()=>checkAnswer(answer);
+    answersEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(answer){
+  const correct=questions[currentQuestion].correct;
+  if(answer===correct){
+    feedbackEl.textContent="✅ Correcto!";
+    score++;
+  } else {
+    feedbackEl.textContent=`❌ Incorrecto. La respuesta correcta es: ${correct}`;
+  }
+  nextBtn.style.display="block";
+  Array.from(answersEl.children).forEach(btn=>btn.disabled=true);
+  scoreEl.textContent=`Puntuación: ${score}/${questions.length}`;
+}
+
+nextBtn.onclick=()=>{
+  currentQuestion++;
+  if(currentQuestion<questions.length){
+    loadQuestion();
+  } else {
+    questionEl.textContent="🎉 ¡Has completado el quiz!";
+    answersEl.innerHTML="";
+    feedbackEl.textContent=`Tu puntuación final es ${score}/${questions.length}`;
+    nextBtn.style.display="none";
+  }
+}
+
+// Mezclar orden de preguntas al inicio
+shuffle(questions);
+loadQuestion();
+</script>
+</body>
+</html>
